@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: 'Poppins', sans-serif;
+    @apply bg-slate-100 text-slate-800 antialiased;
+  }
+}
+
+@layer utilities {
+  .review-stars {
+    display: flex;
+    gap: 0.2rem;
+    margin-bottom: 0.75rem;
+    color: #e39a38;
+  }
+
+  .review-star {
+    width: 1rem;
+    height: 1rem;
+    animation: review-star-in 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: var(--star-delay);
+  }
+
+  @keyframes review-star-in {
+    from { opacity: 0; transform: translateY(12%) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .review-star { animation: none; }
+  }
+
+  .gooey-nav {
+    display: flex;
+    width: max-content;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .gooey-nav-frame {
+    justify-self: center;
+    overflow-x: auto;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 9999px;
+    padding: 0.25rem;
+    background: rgb(2 6 23 / 0.45);
+    box-shadow: 0 10px 30px rgb(15 23 42 / 0.25);
+    backdrop-filter: blur(12px);
+  }
+
+  .gooey-nav-button {
+    position: relative;
+    isolation: isolate;
+    white-space: nowrap;
+    border-radius: 9999px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgb(240 253 250 / 0.9);
+    transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .gooey-nav-active {
+    background: rgb(20 184 166 / 0.92);
+    color: white;
+    box-shadow: 0 2px 12px rgb(13 148 136 / 0.45);
+  }
+
+  .gooey-nav-burst {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .gooey-nav-particle {
+    position: absolute;
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: rgb(153 246 228);
+    animation: gooey-nav-pop 160ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  @keyframes gooey-nav-pop {
+    from { opacity: 0.9; transform: translate(-50%, -50%) scale(0.97); }
+    to { opacity: 0; transform: translate(calc(-50% + var(--particle-x)), calc(-50% + var(--particle-y))) scale(1); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gooey-nav-hover:hover:not(.gooey-nav-active) {
+      background: rgb(255 255 255 / 0.15);
+      color: white;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gooey-nav-button { transition: none; }
+    .gooey-nav-particle { animation: none; opacity: 0; }
+  }
+
+  .text-type-cursor {
+    display: inline-block;
+    margin-left: 0.08em;
+    animation: text-type-blink var(--cursor-blink-duration, 0.5s) step-end infinite;
+  }
+
+  .text-type-cursor-glide {
+    transition: transform 75ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @keyframes text-type-blink {
+    50% { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .text-type-cursor {
+      animation: none;
+    }
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-slate-300;
+  }
+}

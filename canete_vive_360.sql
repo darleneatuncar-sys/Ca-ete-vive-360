@@ -59,7 +59,8 @@ CREATE TABLE servicio (
     tipo_servicio VARCHAR(40) NOT NULL,
     telefono VARCHAR(20),
     direccion VARCHAR(180),
-    precio_referencial NUMERIC(8,2) DEFAULT 0.00
+    precio_referencial NUMERIC(8,2) DEFAULT 0.00,
+    imagen_url TEXT
 );
 
 CREATE TABLE ruta (
