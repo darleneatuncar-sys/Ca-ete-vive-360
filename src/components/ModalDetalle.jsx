@@ -3,6 +3,17 @@ import { IMG_FALLBACK } from '../utils/constants'
 export default function ModalDetalle({ atractivo, enRuta, onClose, onToggleRuta }) {
   if (!atractivo) return null
 
+  const latitud = Number(atractivo.latitud)
+  const longitud = Number(atractivo.longitud)
+  const tieneCoordenadas = Number.isFinite(latitud) && Number.isFinite(longitud)
+  const destinoMapa = tieneCoordenadas
+    ? `${latitud},${longitud}`
+    : [atractivo.nombre, atractivo.direccion, atractivo.distrito?.nombre, 'Cañete, Perú']
+        .filter(Boolean)
+        .join(', ')
+  const mapaEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(destinoMapa)}&z=15&output=embed`
+  const rutaGoogleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destinoMapa)}&travelmode=driving`
+
   return (
     <div
       onClick={onClose}
@@ -85,6 +96,36 @@ export default function ModalDetalle({ atractivo, enRuta, onClose, onToggleRuta 
                 'Llevar ropa cómoda, bloqueador solar y cámara fotográfica.'}
             </p>
           </div>
+
+          <section className="mb-5 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <div>
+                <h3 className="text-sm font-bold text-secondary">Ubicación del atractivo</h3>
+                <p className="text-xs text-slate-600">Usa el mapa para orientarte y planificar cómo llegar.</p>
+              </div>
+              <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-primary" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s7-5.2 7-12A7 7 0 1 0 5 9c0 6.8 7 12 7 12Z" />
+                <circle cx="12" cy="9" r="2.25" />
+              </svg>
+            </div>
+            <iframe
+              title={`Mapa de ${atractivo.nombre}`}
+              src={mapaEmbedUrl}
+              className="h-52 w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <div className="p-3">
+              <a
+                href={rutaGoogleMapsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex w-full items-center justify-center rounded-lg border border-primary bg-white px-4 py-2.5 text-sm font-bold text-primary transition hover:bg-teal-50"
+              >
+                Abrir ruta en Google Maps
+              </a>
+            </div>
+          </section>
 
           <button
             type="button"

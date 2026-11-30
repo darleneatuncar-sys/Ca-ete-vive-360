@@ -70,28 +70,36 @@ export default function Hero({
             />
           </h2>
           <div ref={wrapRef} className="relative mx-auto max-w-3xl">
-            <div className="flex flex-col items-stretch gap-2 rounded-xl border border-white/35 bg-slate-950/25 p-1.5 shadow-2xl backdrop-blur-sm md:flex-row md:items-center">
-              <span className="pl-3 text-lg text-white">🔍</span>
-              <input
-                type="text"
-                autoComplete="off"
-                value={query}
-                onChange={(e) => {
-                  onQueryChange(e.target.value)
-                  setShowSuggestions(true)
-                }}
-                onFocus={() => setShowSuggestions(true)}
-                placeholder="Escribe un lugar (ej. Canotaje, Incahuasi, Cerro Azul, Chilca...)"
-                className="flex-1 rounded-lg bg-transparent px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-100/80"
-              />
+            <div className="flex items-center gap-1.5 rounded-xl border border-white/35 bg-slate-950/30 p-1.5 shadow-2xl backdrop-blur-sm sm:gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg bg-transparent sm:gap-0">
+                <span className="shrink-0 pl-2 text-sm text-white sm:text-base">🔍</span>
+                <input
+                  type="text"
+                  autoComplete="off"
+                  value={query}
+                  onChange={(e) => {
+                    onQueryChange(e.target.value)
+                    setShowSuggestions(true)
+                  }}
+                  onFocus={() => setShowSuggestions(true)}
+                  placeholder="Busca un lugar..."
+                  className="min-w-0 flex-1 rounded-lg bg-transparent px-2 py-2 text-sm text-white outline-none placeholder:text-slate-100/75 sm:px-3"
+                />
+              </div>
               <select
                 value={district}
                 onChange={(e) => onDistrictChange(e.target.value)}
-                className="rounded-lg border-t border-white/25 bg-transparent px-3 py-2.5 text-sm text-white outline-none md:max-w-[190px] md:border-l md:border-t-0"
+                className="hidden min-w-0 flex-1 rounded-lg border-white/20 bg-slate-950/35 px-2 py-2 text-sm text-white outline-none sm:block sm:max-w-[180px] sm:flex-none sm:border-l sm:bg-transparent sm:px-3"
               >
-                <option className="text-slate-900" value="">Todos los distritos</option>
+                <option className="text-slate-900" value="">
+                  Distritos
+                </option>
                 {distritos.map((d) => (
-                  <option className="text-slate-900" key={d.id_distrito} value={d.id_distrito}>
+                  <option
+                    className="text-slate-900"
+                    key={d.id_distrito}
+                    value={d.id_distrito}
+                  >
                     {d.nombre}
                   </option>
                 ))}
@@ -102,7 +110,7 @@ export default function Hero({
                   setShowSuggestions(false)
                   onBuscar()
                 }}
-                className="rounded-lg bg-accent px-5 py-2.5 text-sm font-bold text-secondary transition hover:bg-accent-hover hover:text-white"
+                className="shrink-0 rounded-lg bg-accent px-3 py-2 text-xs font-bold text-secondary transition hover:bg-accent-hover hover:text-white sm:px-5 sm:text-sm"
               >
                 Buscar
               </button>
