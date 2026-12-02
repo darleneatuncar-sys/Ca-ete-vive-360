@@ -92,6 +92,7 @@ export default function App() {
   const [categorias, setCategorias] = useState(categoriasSeed)
   const [atractivos, setAtractivos] = useState(atractivosSeed)
   const [rutas, setRutas] = useState(rutasSeed)
+  const [rutasPersonales, setRutasPersonales] = useState([])
   const [turistas, setTuristas] = useState(turistasSeed)
   const [visitas, setVisitas] = useState(visitasSeed)
   const [servicios, setServicios] = useState(serviciosSeed)
@@ -152,7 +153,16 @@ export default function App() {
       if (dRes.data?.length) setDistritos(normalizeDistritos(dRes.data))
       if (cRes.data?.length) setCategorias(normalizeCategorias(cRes.data))
       if (aRes.data) setAtractivos(normalizeAtractivos(aRes.data))
-      if (rRes.data) setRutas(normalizeRutas(rRes.data))
+      if (rRes.data) {
+        // Las rutas "Personalizado" fueron itinerarios de visitantes guardados
+        // por la versión anterior. Como no tienen id_turista en el diagrama,
+        // no se pueden atribuir con seguridad y no se muestran como públicas.
+        setRutas(
+          normalizeRutas(rRes.data).filter(
+            (ruta) => ruta.nivel_dificultad !== 'Personalizado',
+          ),
+        )
+      }
       if (tRes.data?.length) setTuristas(normalizeTuristas(tRes.data))
       if (vRes.data) setVisitas(normalizeVisitas(vRes.data))
       if (sRes.data) setServicios(normalizeServicios(sRes.data))
@@ -171,7 +181,11 @@ export default function App() {
     }
     try {
       const savedTurista = sessionStorage.getItem('canete_turista_session')
-      if (savedTurista) setTuristaSesion(JSON.parse(savedTurista))
+      if (savedTurista) {
+        const perfil = JSON.parse(savedTurista)
+        setTuristaSesion(perfil)
+        setRutasPersonales(leerRutasPersonales(perfil))
+      }
     } catch {
       sessionStorage.removeItem('canete_turista_session')
     }
@@ -278,6 +292,7 @@ export default function App() {
 
     sessionStorage.setItem('canete_turista_session', JSON.stringify(perfil))
     setTuristaSesion(perfil)
+    setRutasPersonales(leerRutasPersonales(perfil))
     setSesionTuristaOpen(false)
     return { ok: true, perfil }
   }
@@ -285,6 +300,22 @@ export default function App() {
   function cerrarSesionTurista() {
     sessionStorage.removeItem('canete_turista_session')
     setTuristaSesion(null)
+    setRutasPersonales([])
+  }
+
+  function claveRutasPersonales(perfil) {
+    return `canete_rutas_personales_${perfil.id_turista}`
+  }
+
+  function leerRutasPersonales(perfil) {
+    try {
+      const guardadas = JSON.parse(
+        localStorage.getItem(claveRutasPersonales(perfil)) || '[]',
+      )
+      return Array.isArray(guardadas) ? guardadas : []
+    } catch {
+      return []
+    }
   }
 
   function mostrarExito(mensaje) {
@@ -348,6 +379,12 @@ export default function App() {
   }
 
   async function guardarRuta({ nombre, descripcion }) {
+    if (!turistaSesion) {
+      mostrarError('Inicia sesión como turista para guardar tu itinerario personal.')
+      setSesionTuristaOpen(true)
+      return false
+    }
+
     const seleccionados = orden
       .map((id) => atractivos.find((a) => a.id_atractivo === id))
       .filter(Boolean)
@@ -381,58 +418,27 @@ export default function App() {
       0,
     )
 
-    if (!usandoModoDemo && supabase) {
-      const { data: rutaCreada, error } = await supabase
-        .from('ruta')
-        .insert([
-          {
-            nombre: nombreTrim,
-            descripcion: descripcionFinal,
-            duracion_horas,
-            precio_paquete,
-            nivel_dificultad: 'Personalizado',
-          },
-        ])
-        .select()
-        .single()
-
-      if (error) {
-        mostrarError('No se pudo guardar la ruta. Inténtalo nuevamente.')
-        return false
-      }
-
-      const detalles = seleccionados.map((atr, idx) => ({
-        id_ruta: rutaCreada.id_ruta,
-        id_atractivo: atr.id_atractivo,
-        orden_visita: idx + 1,
-      }))
-
-      const { error: errDet } = await supabase
-        .from('detalle_ruta')
-        .insert(detalles)
-      if (errDet) {
-        mostrarError('No se pudieron guardar las paradas de la ruta.')
-        return false
-      }
-
-      await sincronizarDesdeSupabase()
-    } else {
-      setRutas((prev) => [
-        {
-          id_ruta: Date.now(),
-          nombre: nombreTrim,
-          descripcion: descripcionFinal,
-          duracion_horas,
-          precio_paquete,
-          nivel_dificultad: 'Personalizado',
-          detalle_ruta: seleccionados.map((s, i) => ({
-            orden_visita: i + 1,
-            atractivo: { nombre: s.nombre },
-          })),
-        },
-        ...prev,
-      ])
+    const rutaPersonal = {
+      id_ruta: `personal-${Date.now()}`,
+      nombre: nombreTrim,
+      descripcion: descripcionFinal,
+      duracion_horas,
+      precio_paquete,
+      nivel_dificultad: 'Personalizado',
+      detalle_ruta: seleccionados.map((s, i) => ({
+        orden_visita: i + 1,
+        atractivo: { nombre: s.nombre },
+      })),
     }
+
+    setRutasPersonales((prev) => {
+      const actualizadas = [rutaPersonal, ...prev]
+      localStorage.setItem(
+        claveRutasPersonales(turistaSesion),
+        JSON.stringify(actualizadas),
+      )
+      return actualizadas
+    })
 
     mostrarExito(`Itinerario guardado con éxito: ${duracion_horas} h de recorrido.`)
     setActiveClienteTab('explorar')
@@ -805,6 +811,7 @@ export default function App() {
               <Explorar
                 lista={atractivosFiltrados}
                 rutas={rutas}
+                rutasPersonales={rutasPersonales}
                 ordenSeleccionRuta={orden}
                 onAbrirDetalle={setDetalleId}
                 onToggleRuta={toggleDestinoEnRuta}

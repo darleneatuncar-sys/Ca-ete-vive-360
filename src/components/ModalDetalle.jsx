@@ -5,7 +5,16 @@ export default function ModalDetalle({ atractivo, enRuta, onClose, onToggleRuta 
 
   const latitud = Number(atractivo.latitud)
   const longitud = Number(atractivo.longitud)
-  const tieneCoordenadas = Number.isFinite(latitud) && Number.isFinite(longitud)
+  // 0,0 suele ser el valor vacío heredado de datos antiguos, no una ubicación
+  // turística real. En ese caso se usa la dirección registrada por el admin.
+  const tieneCoordenadas =
+    Number.isFinite(latitud) &&
+    Number.isFinite(longitud) &&
+    latitud >= -90 &&
+    latitud <= 90 &&
+    longitud >= -180 &&
+    longitud <= 180 &&
+    !(latitud === 0 && longitud === 0)
   const destinoMapa = tieneCoordenadas
     ? `${latitud},${longitud}`
     : [atractivo.nombre, atractivo.direccion, atractivo.distrito?.nombre, 'Cañete, Perú']

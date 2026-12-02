@@ -4,6 +4,7 @@ import RutasGrid from '../RutasGrid'
 export default function Explorar({
   lista,
   rutas,
+  rutasPersonales,
   ordenSeleccionRuta,
   onAbrirDetalle,
   onToggleRuta,
@@ -47,6 +48,19 @@ export default function Explorar({
       </div>
 
       <div>
+        {rutasPersonales.length > 0 && (
+          <div className="mb-12">
+            <div className="mb-5">
+              <h2 className="text-2xl font-bold text-secondary">
+                Tus itinerarios guardados
+              </h2>
+              <p className="text-sm text-slate-500">
+                Estas rutas solo se muestran en la sesión de este turista en este navegador.
+              </p>
+            </div>
+            <RutasGrid rutas={rutasPersonales} />
+          </div>
+        )}
         <div className="mb-5">
           <h2 className="text-2xl font-bold text-secondary">
             Circuitos Turísticos Oficiales (Rutas Prearmadas)
