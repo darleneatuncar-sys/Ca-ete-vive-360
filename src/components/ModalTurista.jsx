@@ -131,10 +131,6 @@ export default function ModalTurista({ onClose, onSubmit }) {
                 : 'Crear mi perfil'}
           </button>
         </form>
-
-        <p className="mt-4 text-center text-xs text-slate-500">
-          Identificación local para la demostración académica; no usa contraseña.
-        </p>
       </div>
     </div>
   )

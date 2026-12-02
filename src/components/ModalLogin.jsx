@@ -90,10 +90,6 @@ export default function ModalLogin({ onClose, onLogin, standalone = false }) {
               Ingresar al Panel Administrador
             </button>
           </form>
-
-          <p className="mt-4 text-center text-xs text-slate-500">
-            Acceso local para la demostración académica.
-          </p>
         </div>
       </div>
     </div>

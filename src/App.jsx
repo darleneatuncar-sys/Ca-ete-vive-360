@@ -772,16 +772,6 @@ export default function App() {
         </div>
       )}
 
-      {usandoModoDemo && (
-        <div className="mx-auto w-full max-w-7xl px-5 pt-5">
-          <div className="rounded-lg border border-amber-300 border-l-4 border-l-accent bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            ⚠️ <strong>Modo Vista Previa Local:</strong> Estás probando con datos
-            simulados. Configura las credenciales de Supabase para guardar en tu
-            base de datos real.
-          </div>
-        </div>
-      )}
-
       {rol === 'cliente' ? (
         <>
           {mostrarPortada ? (
@@ -954,13 +944,6 @@ export default function App() {
           alt="Cañete Vive 360°"
           className="mx-auto h-12 w-auto object-contain"
         />
-        <p className="mt-4">
-          Sistema Turístico Relacional (React + Vite + Tailwind CSS + Supabase PostgreSQL)
-        </p>
-        <p className="mt-1 text-xs">
-          Proyecto Académico - Fundamentos de Base de Datos | Datos y tiempos
-          referenciales simulados para fines demostrativos.
-        </p>
       </footer>
 
       {sesionTuristaOpen && (

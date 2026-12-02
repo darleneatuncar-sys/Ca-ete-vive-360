@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: canete-vive-360
+    runtime: static
+    buildCommand: npm run build
+    staticPublishPath: ./dist
+    routes:
+      # Permite abrir directamente /admin y las demás rutas de React.
+      - type: rewrite
+        source: /*
+        destination: /index.html
